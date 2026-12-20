@@ -11,6 +11,7 @@ const palette=[['#e5edff','#254ca1'],['#f1e8ff','#7343a5'],['#fff0cd','#8c5308']
 const stages=[0,1,2,4,3,5,6].map(i=>LEAD_STATUS_OPTIONS[i])
 export function Pipeline(){
  const [rows,setRows]=useState<Lead[]>([]),[cats,setCats]=useState<ServiceCategory[]>([]),[q,search]=useState(''),[svc,filter]=useState(''),[stage,add]=useState<LeadStatus>(),[error,fail]=useState(''),[busy,wait]=useState(true),[version,reload]=useState(0)
+ const [landed,setLanded]=useState<string>()
  const go=useNavigate(),[params,set]=useSearchParams(),{user}=useAuth()
  useEffect(()=>{if(params.has('new')){add('NEW');set({},{replace:true})}},[params,set])
  useEffect(()=>{let current=true;wait(true);fail('')
@@ -27,7 +28,7 @@ export function Pipeline(){
  if(!rows.some(l=>l.id===id&&l.status!==s))return
  if(!can(s)){fail('Researchers can only move leads to New or Researching.');return}
  fail('')
- try{await api.updateLead(id,{status:s});reload(v=>v+1)}catch(e){fail((e as Error).message)}
+ try{const {lead}=await api.updateLead(id,{status:s});setLanded(id);setRows(list=>list.map(l=>l.id===id?lead:l))}catch(e){fail((e as Error).message)}
  }
  return <><div className="prototype">
  <section className="mast"><div><h1>Lead pipeline</h1><p><b>{visible.length} leads</b> · {visible.filter(l=>l.verificationStatus!=='VERIFIED').length} awaiting verification · {visible.filter(l=>l.status==='FOLLOW_UP_REQUIRED').length} to follow up</p></div><img className="art" src="/Plane.svg" alt=""/></section>
@@ -42,7 +43,7 @@ export function Pipeline(){
  return <section className="lane" key={value} onDragOver={e=>{e.preventDefault();e.currentTarget.classList.add('over')}} onDragLeave={e=>e.currentTarget.classList.remove('over')} onDrop={e=>{e.preventDefault();e.currentTarget.classList.remove('over');move(e.dataTransfer.getData('text/plain'),value)}}>
  <div className="laneTop"><span className="stage" style={{'--c':colors[i],'--pc':Math.min(100,i*25)+'%'} as React.CSSProperties}/>{value==='FOLLOW_UP_REQUIRED'?'Follow-up':label}<small>{items.length}</small>{can(value)&&<button aria-label={'Add to '+label} className="end" onClick={()=>add(value)}><Plus/></button>}</div>
  {items.map(l=>{const n=Array.from(l.businessName).reduce((a,b)=>a+b.charCodeAt(0),0),Mark=marks[n%marks.length],ok=l.verificationStatus==='VERIFIED'
- return <article key={l.id} role="link" className="card" tabIndex={0} draggable onDragStart={e=>e.dataTransfer.setData('text/plain',l.id)} onClick={()=>go('/leads/'+l.id)} onKeyDown={e=>{if(e.key==='Enter')go('/leads/'+l.id);if(e.shiftKey&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const next=stages[i+(e.key==='ArrowLeft'?-1:1)];if(next)move(l.id,next.value)}}}>
+ return <article key={l.id} role="link" className={landed===l.id?'card landed':'card'} onAnimationEnd={e=>{if(e.animationName==='land-card')setLanded(undefined)}} tabIndex={0} draggable onDragStart={e=>e.dataTransfer.setData('text/plain',l.id)} onClick={()=>go('/leads/'+l.id)} onKeyDown={e=>{if(e.key==='Enter')go('/leads/'+l.id);if(e.shiftKey&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const next=stages[i+(e.key==='ArrowLeft'?-1:1)];if(next)move(l.id,next.value)}}}>
  <div className="flex"><div className="mark" style={{background:palette[n%4][1],color:'#fff'}}><Mark/></div><div className="company">{l.businessName}<small>{l.location}</small></div><span className="more end"><Ellipsis/></span></div>
  <div className="tags">{l.serviceNeeds.map(t=>{const [background,color]=palette[Math.max(0,cats.findIndex(c=>c.id===t.serviceCategoryId))%4];return <span className="tag" key={t.id} style={{background,color}}>{t.serviceCategory.name}</span>})}</div>
  <p className="desc">{l.description}</p>

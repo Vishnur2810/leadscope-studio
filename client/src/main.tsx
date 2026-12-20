@@ -14,3 +14,5 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 
 import './prototype.css';
 import './studio.css';
+import './motion';
+import './motion.css';
