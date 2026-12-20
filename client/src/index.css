@@ -1,0 +1,212 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --walnut: #20253b;
+    --putty: #f7f6ef;
+    --parchment: #ffffff;
+    --steel-putty: #eef1fb;
+    --border-umber: #dedfe5;
+    --cobalt: #9A6B2F;
+    --amber: #263fda;
+    --sage: #227252;
+    --terracotta: #b23d49;
+    --plum: #6B5876;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #f7f6ef;
+    background-image:
+      linear-gradient(to right, rgba(140, 84, 26, 0.085) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(140, 84, 26, 0.085) 1px, transparent 1px),
+      linear-gradient(to right, rgba(140, 84, 26, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(140, 84, 26, 0.035) 1px, transparent 1px);
+    background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px;
+    color: #20253b;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+/* Keyframes for Loki LS Temporal Animations */
+@keyframes tva-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tva-pulse-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes tva-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tva-stamp-in {
+  0% {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1.18);
+  }
+  70% {
+    opacity: 1;
+    transform: rotate(-3deg) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-3deg) scale(1);
+  }
+}
+
+@keyframes tva-scan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(400%);
+  }
+}
+
+.animate-tva-spin {
+  animation: tva-spin-slow 24s linear infinite;
+}
+
+.animate-tva-fade-up {
+  animation: tva-fade-up 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-tva-stamp {
+  animation: tva-stamp-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tva-timeline-track {
+  background: linear-gradient(90deg, #333b59 0%, #a6bcff 25%, #263fda 50%, #333b59 75%, #a6bcff 100%);
+  background-size: 200% 100%;
+  animation: tva-pulse-flow 5s linear infinite;
+}
+
+.tva-scanline {
+  position: relative;
+  overflow: hidden;
+}
+.tva-scanline::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  height: 28%;
+  background: linear-gradient(to bottom, transparent, rgba(216, 155, 86, 0.06), transparent);
+  pointer-events: none;
+  animation: tva-scan 7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tva-spin,
+  .animate-tva-fade-up,
+  .animate-tva-stamp,
+  .tva-timeline-track,
+  .tva-scanline::after {
+    animation: none !important;
+  }
+}
+
+/* Loki LS archival manila lead surface */
+.bureau-panel {
+  background-color: #ffffff;
+  border: 1px solid #dedfe5;
+  border-radius: 10px;
+  box-shadow: 0 2px 0 rgba(27, 23, 20, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.bureau-panel-steel {
+  background-color: #eef1fb;
+  border: 1px solid #d2d6e0;
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.bureau-console {
+  background-color: #20253b;
+  color: #f7f6ef;
+  border: 1px solid #333b59;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(27, 23, 20, 0.16);
+}
+
+.bureau-btn-primary {
+  background-color: #263fda;
+  color: #ffffff;
+  border: 1px solid #2037b5;
+  border-radius: 8px;
+  box-shadow: 0 2px 0 #20253b;
+  transition: transform 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+.bureau-btn-primary:hover:not(:disabled) {
+  background-color: #122eac;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 0 #20253b;
+}
+
+.bureau-btn-secondary {
+  background-color: #ffffff;
+  color: #20253b;
+  border: 1px solid #cfd3e3;
+  border-radius: 8px;
+  box-shadow: 0 1px 0 rgba(27, 23, 20, 0.08);
+  transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+.bureau-btn-secondary:hover:not(:disabled) {
+  background-color: #eef1fb;
+  border-color: #20253b;
+  transform: translateY(-1px);
+}
+
+.bureau-input {
+  background-color: #ffffff;
+  border: 1px solid #d2d6e0;
+  border-radius: 7px;
+  color: #20253b;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.bureau-input::placeholder {
+  color: #84755E;
+}
+.bureau-input:focus {
+  outline: none;
+  border-color: #263fda;
+  box-shadow: 0 0 0 2px rgba(184, 115, 42, 0.18);
+}
+
+@keyframes tva-dash-flow {
+  to {
+    stroke-dashoffset: -92;
+  }
+}
+.tva-svg-flow {
+  animation: tva-dash-flow 2.8s linear infinite;
+}

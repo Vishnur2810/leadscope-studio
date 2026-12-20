@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: leadscope-studio
+    runtime: node
+    plan: free
+    healthCheckPath: /api/health
+    buildCommand: cd client && npm ci --include=dev && npm run build && cd ../server && npm ci --include=dev && npx prisma generate && npm run build
+    startCommand: cd server && sh start-demo.sh
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_CLIENT
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: leadscope-demo-db
+          property: connectionString

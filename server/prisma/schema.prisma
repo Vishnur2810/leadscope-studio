@@ -1,0 +1,178 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  RESEARCHER
+  REVIEWER
+  ADMIN
+}
+
+enum SourceType {
+  MANUAL_RESEARCH
+  DIRECTORY
+  CSV_IMPORT
+  REFERRAL
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  PENDING_REVIEW
+  VERIFIED
+  NEEDS_CORRECTION
+}
+
+enum LeadStatus {
+  NEW
+  RESEARCHING
+  REVIEWED
+  CONTACTED
+  FOLLOW_UP_REQUIRED
+  CONVERTED
+  NOT_RELEVANT
+}
+
+enum ActivityAction {
+  CREATED
+  IMPORTED
+  UPDATED
+  STATUS_CHANGED
+  VERIFIED
+  FLAGGED_CORRECTION
+  NOTE_ADDED
+  ARCHIVED
+  RESTORED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(RESEARCHER)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  createdLeads  Lead[]            @relation("LeadCreatedBy")
+  verifiedLeads Lead[]            @relation("LeadVerifiedBy")
+  researchNotes ResearchNote[]
+  activityLogs  LeadActivityLog[]
+
+  @@index([role])
+  @@index([isActive])
+}
+
+model ServiceCategory {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  leadServiceNeeds LeadServiceNeed[]
+}
+
+model Lead {
+  id               String  @id @default(uuid())
+  businessName     String
+  normalizedName   String
+  websiteUrl       String?
+  normalizedDomain String?
+  industry         String
+  location         String
+  description      String  @default("")
+
+  // Strictly non-PII publicly listed business contact channels only
+  publicContactEmail String?
+  publicPhone        String?
+  contactPageUrl     String?
+  publicSocialUrl    String?
+
+  // Source tracking and verification audit
+  sourceType         SourceType         @default(MANUAL_RESEARCH)
+  sourceName         String
+  sourceUrl          String
+  researchDate       DateTime
+  verificationStatus VerificationStatus @default(UNVERIFIED)
+  verifiedById       String?
+  verifiedBy         User?              @relation("LeadVerifiedBy", fields: [verifiedById], references: [id], onDelete: SetNull)
+  verifiedAt         DateTime?
+
+  // 7-stage pipeline and soft-archiving lifecycle
+  status       LeadStatus @default(NEW)
+  isArchived   Boolean    @default(false)
+  archivedAt   DateTime?
+  isSampleData Boolean    @default(false)
+
+  // Ownership and timestamps
+  createdById String
+  createdBy   User     @relation("LeadCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  serviceNeeds  LeadServiceNeed[]
+  researchNotes ResearchNote[]
+  activityLogs  LeadActivityLog[]
+
+  @@index([normalizedName])
+  @@index([normalizedDomain])
+  @@index([status])
+  @@index([verificationStatus])
+  @@index([isArchived])
+  @@index([industry])
+  @@index([location])
+  @@index([researchDate])
+  @@index([createdById])
+}
+
+model LeadServiceNeed {
+  id                String          @id @default(uuid())
+  leadId            String
+  serviceCategoryId String
+  priorityNote      String?
+  createdAt         DateTime        @default(now())
+
+  lead            Lead            @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  serviceCategory ServiceCategory @relation(fields: [serviceCategoryId], references: [id], onDelete: Cascade)
+
+  @@unique([leadId, serviceCategoryId])
+  @@index([serviceCategoryId])
+}
+
+model ResearchNote {
+  id                 String   @id @default(uuid())
+  leadId             String
+  authorId           String
+  suitabilityReason  String
+  verificationNeeded String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  lead   Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([leadId])
+  @@index([authorId])
+}
+
+model LeadActivityLog {
+  id        String         @id @default(uuid())
+  leadId    String
+  actorId   String
+  action    ActivityAction
+  details   Json?
+  createdAt DateTime       @default(now())
+
+  lead  Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([leadId])
+  @@index([actorId])
+  @@index([createdAt])
+}

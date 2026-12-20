@@ -1,0 +1,37 @@
+body{background:#f7f6ef!important;color:#20253b!important;font:14px DM,sans-serif!important}
+.desk{margin-left:82px;padding:0 3.2% 35px}
+.prototype .rail{display:grid;place-items:center;width:46px;height:46px;border-radius:12px}
+.prototype .rail:hover{background:#fff;color:var(--blue)}
+.prototype nav{z-index:20}
+.prototype nav img{width:40px}
+.prototype a.primary,.prototype a.btn{display:inline-flex;align-items:center;font-weight:650}
+.prototype a.primary{color:white}
+.prototype .card .desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.prototype .company{min-width:0}
+.prototype .foot{flex-wrap:wrap}
+.prototype .foot svg{display:inline}
+.prototype .mast h1,.signin h1,.signin h2{font-family:F,serif}
+.prototype .plus{margin:0 0 8px}
+.prototype .stage{display:block}
+.prototype .board{align-items:start}
+.prototype .lane{min-height:140px}
+.prototype .toolbar .tabs button{display:flex}
+.prototype header .primary{margin-left:auto}
+.prototype header .demo{margin-right:12px;margin-left:auto}
+.prototype .demo+.primary{margin-left:0}
+.signin{max-width:1040px;padding:6vh 5%;margin:auto;display:grid;grid-template-columns:1.2fr 1fr;gap:9%;align-items:center;min-height:90vh}
+.signin img{margin:28px 0}
+.signin h1{font-size:48px;letter-spacing:-2px}
+.signin h2{font-size:36px;letter-spacing:-1px}
+.signin button{padding:14px;display:block;text-align:left;border:1px solid #ddded8;border-radius:12px;width:100%;margin-top:10px}
+.signin form{background:white;border-radius:20px;padding:30px;box-shadow:0 8px 30px #2328450b}
+.signin form button,.signin button[aria-pressed=true]{background:#263fda;color:white}
+.signin label,.signin input{display:block;margin:15px 0;width:100%}
+.signin input{padding:12px;border-radius:8px;border:1px solid #cdcdd2}
+.signin form button{text-align:center}
+.bureau-panel,.bureau-panel-steel,.bureau-console{border-radius:14px;box-shadow:0 2px 5px #20253009}
+.bureau-input,.bureau-btn-primary,.bureau-btn-secondary{border-radius:8px;box-shadow:none}
+h1,h2,h3,.font-display{font-family:DM,sans-serif}
+.desk .uppercase{text-transform:none;letter-spacing:normal}
+.tva-scanline:after,.tva-timeline-track{display:none}
+@media(max-width:800px){.desk{margin:0;padding:0 5% 100px}.prototype .demo+.primary{margin-left:auto}.signin{display:flex;flex-direction:column;gap:22px}.signin form{width:100%}.prototype .rail,.prototype nav button{width:38px;height:38px}.prototype nav img{display:none}}
